@@ -134,7 +134,9 @@ export const SubscriptionsPage: React.FC = () => {
     setFormInterval(pkg.billingInterval === "annually" ? "annually" : "monthly");
     setFormFeatures(pkg.features.join("\n"));
     setFormTrial(pkg.trialDays.toString());
-    setFormLeadLimit(pkg.leadLimit !== undefined ? pkg.leadLimit.toString() : "");
+    setFormLeadLimit(
+      pkg.leadLimit !== undefined && pkg.leadLimit >= 0 ? pkg.leadLimit.toString() : ""
+    );
     setFormActive(pkg.isActive);
     setFormPopular(Boolean(pkg.isPopular));
     setFormError("");
@@ -172,7 +174,18 @@ export const SubscriptionsPage: React.FC = () => {
     }
 
     const trialParsed = parseInt(formTrial, 10);
-    const leadLimitParsed = parseInt(formLeadLimit, 10);
+    const trimmedLeadLimit = formLeadLimit.trim();
+    let resolvedLeadLimit = -1;
+    if (trimmedLeadLimit !== "") {
+      const leadLimitParsed = Number(trimmedLeadLimit);
+      if (!Number.isInteger(leadLimitParsed) || (leadLimitParsed < 0 && leadLimitParsed !== -1)) {
+        setFormError(
+          "Quote limit must be a whole number (0 or more), or leave blank for unlimited."
+        );
+        return;
+      }
+      resolvedLeadLimit = leadLimitParsed;
+    }
 
     const form: PackageFormInput = {
       name: formName.trim(),
@@ -183,7 +196,7 @@ export const SubscriptionsPage: React.FC = () => {
       isPopular: formPopular,
       isActive: formActive,
       features: featureList,
-      leadLimit: isNaN(leadLimitParsed) || leadLimitParsed < 0 ? undefined : leadLimitParsed,
+      leadLimit: resolvedLeadLimit,
     };
 
     try {
@@ -521,11 +534,13 @@ export const SubscriptionsPage: React.FC = () => {
             />
 
             <Input
-              label="Lead Limit (Optional)"
+              label="Quote Limit (Optional)"
               type="number"
+              min={-1}
               value={formLeadLimit}
               onChange={(e) => setFormLeadLimit(e.target.value)}
-              placeholder="35"
+              placeholder="Unlimited"
+              helperText="Leave blank (or enter -1) for unlimited quotes per billing period."
             />
           </div>
 

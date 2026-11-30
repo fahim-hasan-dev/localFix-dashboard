@@ -69,7 +69,7 @@ export function toPackageWriteBody(input: {
     description: input.description,
     price: input.price,
     billingCycle: input.billingInterval === "annually" ? "yearly" : "monthly",
-    leadLimit: input.leadLimit ?? 35,
+    leadLimit: input.leadLimit ?? -1,
     hasTrial: input.trialDays > 0,
     trialDays: input.trialDays,
     isPopular: Boolean(input.isPopular),
